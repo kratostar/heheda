@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抖音标签编码生成器 - 原创版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #ff0050;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        
+        .code-display {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-size: 28px;
+            font-weight: bold;
+            color: #ff0050;
+            letter-spacing: 2px;
+            border: 2px dashed #ddd;
+            transition: all 0.3s;
+        }
+        
+        .code-display:hover {
+            border-color: #ff0050;
+            transform: scale(1.02);
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #ff0050, #ff6b9c);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(255, 0, 80, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(255, 0, 80, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(to right, #6e8efb, #a777e3);
+            box-shadow: 0 4px 10px rgba(110, 142, 251, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 6px 15px rgba(110, 142, 251, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(to right, #2ecc71, #1abc9c);
+            box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3);
+        }
+        
+        .btn-success:hover {
+            box-shadow: 0 6px 15px rgba(46, 204, 113, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(to right, #ff4757, #ff6b81);
+            box-shadow: 0 4px 10px rgba(255, 71, 87, 0.3);
+        }
+        
+        .btn-danger:hover {
+            box-shadow: 0 6px 15px rgba(255, 71, 87, 0.4);
+        }
+        
+        .history {
+            margin-top: 25px;
+            text-align: left;
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .history h3 {
+            color: #333;
+            font-size: 16px;
+        }
+        
+        .history-list {
+            max-height: 150px;
+            overflow-y: auto;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 10px;
+        }
+        
+        .history-item {
+            padding: 8px 10px;
+            border-bottom: 1px solid #eee;
+            font-family: monospace;
+            color: #555;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-time {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .counter {
+            margin-top: 15px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 5px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .modal h2 {
+            color: #ff0050;
+            margin-bottom: 15px;
+        }
+        
+        .modal p {
+            margin-bottom: 20px;
+            color: #555;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .import-export {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .code-display {
+                font-size: 22px;
+                padding: 15px;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+            
+            .import-export {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>抖音标签编码生成器</h1>
+        <p class="subtitle">每次生成唯一的#原创开头随机编码，支持10万+次不重复</p>
+        
+        <div class="code-display" id="codeDisplay">#原创----</div>
+        
+        <div>
+            <button class="btn" id="generateBtn">生成新编码</button>
+            <button class="btn btn-secondary" id="copyBtn">复制编码</button>
+            <button class="btn btn-secondary" id="downloadBtn">导出历史</button>
+        </div>
+        
+        <div class="counter">
+            已生成: <span id="counter">0</span> 个编码
+        </div>
+        
+        <div class="import-export">
+            <button class="btn btn-success" id="importBtn">导入历史</button>
+            <input type="file" id="fileInput" class="file-input" accept=".txt">
+        </div>
+        
+        <div class="history">
+            <div class="history-header">
+                <h3>生成历史</h3>
+                <button class="btn btn-danger" id="clearBtn">清空历史</button>
+            </div>
+            <div class="history-list" id="historyList">
+                <!-- 历史记录将在这里显示 -->
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">编码已复制到剪贴板！</div>
+    
+    <div class="modal" id="clearModal">
+        <div class="modal-content">
+            <h2>确认清空历史记录</h2>
+            <p>您确定要清空所有生成的历史记录吗？此操作无法撤销。</p>
+            <div class="modal-buttons">
+                <button class="btn btn-danger" id="confirmClearBtn">确认清空</button>
+                <button class="btn btn-secondary" id="cancelClearBtn">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 存储已生成的编码
+        let generatedCodes = new Set();
+        let historyArray = [];
+        
+        // DOM元素
+        const codeDisplay = document.getElementById('codeDisplay');
+        const generateBtn = document.getElementById('generateBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const importBtn = document.getElementById('importBtn');
+        const fileInput = document.getElementById('fileInput');
+        const clearBtn = document.getElementById('clearBtn');
+        const counter = document.getElementById('counter');
+        const historyList = document.getElementById('historyList');
+        const notification = document.getElementById('notification');
+        const clearModal = document.getElementById('clearModal');
+        const confirmClearBtn = document.getElementById('confirmClearBtn');
+        const cancelClearBtn = document.getElementById('cancelClearBtn');
+        
+        // 扩展字符集：数字、字母和特殊字符（不包含#）
+        const charset = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!@$%^&*";
+        
+        // 初始化 - 从localStorage加载数据
+        function initialize() {
+            const storedCodes = localStorage.getItem('generatedCodes');
+            const storedHistory = localStorage.getItem('historyArray');
+            
+            if (storedCodes) {
+                generatedCodes = new Set(JSON.parse(storedCodes));
+            }
+            
+            if (storedHistory) {
+                historyArray = JSON.parse(storedHistory);
+            }
+            
+            updateCounter();
+            updateHistory();
+            
+            // 如果历史记录不为空，显示最新的编码
+            if (historyArray.length > 0) {
+                const latestCode = historyArray[0];
+                codeDisplay.textContent = latestCode.code;
+            }
+        }
+        
+        // 保存数据到localStorage
+        function saveToStorage() {
+            localStorage.setItem('generatedCodes', JSON.stringify([...generatedCodes]));
+            localStorage.setItem('historyArray', JSON.stringify(historyArray));
+        }
+        
+        // 生成随机编码 - 固定以#原创开头，后面4位随机字符
+        function generateCode() {
+            let newCode;
+            let attempts = 0;
+            
+            // 确保编码唯一
+            do {
+                newCode = "#原创"; // 固定以#原创开头
+                for (let i = 0; i < 4; i++) { // 生成4位随机字符
+                    const randomIndex = Math.floor(Math.random() * charset.length);
+                    newCode += charset[randomIndex];
+                }
+                attempts++;
+                
+                // 移除尝试次数限制，因为我们的编码空间足够大
+                // 69^4 = 22,818,360 种可能组合
+                // 即使生成10万次，重复概率也极低
+            } while (generatedCodes.has(newCode));
+            
+            // 保存编码
+            generatedCodes.add(newCode);
+            
+            const codeData = {
+                code: newCode,
+                timestamp: new Date().toLocaleString()
+            };
+            
+            historyArray.unshift(codeData);
+            
+            // 更新显示
+            codeDisplay.textContent = newCode;
+            updateCounter();
+            
+            // 更新历史记录
+            updateHistory();
+            
+            // 保存到localStorage
+            saveToStorage();
+            
+            return newCode;
+        }
+        
+        // 更新计数器
+        function updateCounter() {
+            counter.textContent = generatedCodes.size;
+        }
+        
+        // 更新历史记录显示
+        function updateHistory() {
+            historyList.innerHTML = '';
+            
+            // 只显示最近10条记录
+            const displayHistory = historyArray.slice(0, 10);
+            
+            if (displayHistory.length === 0) {
+                const emptyMessage = document.createElement('div');
+                emptyMessage.className = 'history-item';
+                emptyMessage.textContent = '暂无历史记录';
+                historyList.appendChild(emptyMessage);
+                return;
+            }
+            
+            displayHistory.forEach(item => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                
+                const codeSpan = document.createElement('span');
+                codeSpan.textContent = item.code;
+                
+                const timeSpan = document.createElement('span');
+                timeSpan.className = 'history-time';
+                timeSpan.textContent = item.timestamp;
+                
+                historyItem.appendChild(codeSpan);
+                historyItem.appendChild(timeSpan);
+                historyList.appendChild(historyItem);
+            });
+        }
+        
+        // 复制编码到剪贴板
+        function copyToClipboard() {
+            const code = codeDisplay.textContent;
+            
+            if (code === "#原创----") {
+                showNotification("请先生成一个编码！", "error");
+                return;
+            }
+            
+            navigator.clipboard.writeText(code).then(() => {
+                showNotification("编码已复制到剪贴板！");
+            }).catch(err => {
+                // 降级方案
+                const textArea = document.createElement("textarea");
+                textArea.value = code;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textArea);
+                showNotification("编码已复制到剪贴板！");
+            });
+        }
+        
+        // 导出历史记录
+        function exportHistory() {
+            if (historyArray.length === 0) {
+                showNotification("没有可导出的历史记录！", "error");
+                return;
+            }
+            
+            let content = "抖音标签编码历史记录\n生成时间: " + new Date().toLocaleString() + "\n\n";
+            content += historyArray.map(item => `${item.code}\t${item.timestamp}`).join('\n');
+            
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '抖音标签编码_' + new Date().toISOString().slice(0, 10) + '.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showNotification("历史记录已导出！");
+        }
+        
+        // 导入历史记录
+        function importHistory(file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const content = e.target.result;
+                    const lines = content.split('\n');
+                    
+                    let importedCount = 0;
+                    let duplicateCount = 0;
+                    
+                    // 解析文件内容
+                    for (let line of lines) {
+                        // 跳过空行和标题行
+                        if (!line.trim() || line.includes('抖音标签编码历史记录') || line.includes('生成时间')) {
+                            continue;
+                        }
+                        
+                        // 尝试提取编码（格式：编码\t时间）
+                        const parts = line.split('\t');
+                        if (parts.length >= 1) {
+                            const code = parts[0].trim();
+                            
+                            // 验证编码格式 - 现在应该是#原创开头
+                            if (code.startsWith('#原创') && code.length === 6) {
+                                if (!generatedCodes.has(code)) {
+                                    generatedCodes.add(code);
+                                    
+                                    const timestamp = parts[1] ? parts[1].trim() : new Date().toLocaleString();
+                                    historyArray.unshift({
+                                        code: code,
+                                        timestamp: timestamp
+                                    });
+                                    
+                                    importedCount++;
+                                } else {
+                                    duplicateCount++;
+                                }
+                            }
+                        }
+                    }
+                    
+                    // 更新显示
+                    updateCounter();
+                    updateHistory();
+                    
+                    // 保存到localStorage
+                    saveToStorage();
+                    
+                    // 显示导入结果
+                    let message = `成功导入 ${importedCount} 个编码`;
+                    if (duplicateCount > 0) {
+                        message += `，跳过 ${duplicateCount} 个重复编码`;
+                    }
+                    
+                    showNotification(message);
+                    
+                    // 如果导入了新编码，更新当前显示的编码
+                    if (importedCount > 0) {
+                        codeDisplay.textContent = historyArray[0].code;
+                    }
+                } catch (error) {
+                    showNotification("导入失败: 文件格式不正确", "error");
+                }
+            };
+            
+            reader.onerror = function() {
+                showNotification("导入失败: 无法读取文件", "error");
+            };
+            
+            reader.readAsText(file);
+        }
+        
+        // 清空历史记录
+        function clearHistory() {
+            generatedCodes.clear();
+            historyArray = [];
+            
+            codeDisplay.textContent = "#原创----";
+            updateCounter();
+            updateHistory();
+            
+            // 保存到localStorage
+            saveToStorage();
+            
+            showNotification("历史记录已清空！");
+        }
+        
+        // 显示确认清空模态框
+        function showClearModal() {
+            clearModal.style.display = 'flex';
+        }
+        
+        // 隐藏确认清空模态框
+        function hideClearModal() {
+            clearModal.style.display = 'none';
+        }
+        
+        // 显示通知
+        function showNotification(message, type = "success") {
+            notification.textContent = message;
+            notification.style.backgroundColor = type === "error" ? "#f44336" : "#4CAF50";
+            
+            notification.style.opacity = "1";
+            
+            setTimeout(() => {
+                notification.style.opacity = "0";
+            }, 2000);
+        }
+        
+        // 事件监听
+        generateBtn.addEventListener('click', generateCode);
+        copyBtn.addEventListener('click', copyToClipboard);
+        downloadBtn.addEventListener('click', exportHistory);
+        importBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                importHistory(e.target.files[0]);
+                // 重置文件输入，允许重复选择同一文件
+                e.target.value = '';
+            }
+        });
+        clearBtn.addEventListener('click', showClearModal);
+        confirmClearBtn.addEventListener('click', () => {
+            clearHistory();
+            hideClearModal();
+        });
+        cancelClearBtn.addEventListener('click', hideClearModal);
+        
+        // 点击模态框外部关闭
+        clearModal.addEventListener('click', (e) => {
+            if (e.target === clearModal) {
+                hideClearModal();
+            }
+        });
+        
+        // 初始化应用
+        initialize();
+    </script>
+</body>
+</html>
